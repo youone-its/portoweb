@@ -1,0 +1,176 @@
+{
+ "source": "fiamv1.xml",
+ "root": "trunk",
+ "up": "z",
+ "triangles": 392736,
+ "joints": [
+  {
+   "name": "fr_coxa_joint",
+   "node": "J:fr_coxa_joint",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "fr_femur_joint",
+   "node": "J:fr_femur_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "fr_tibia_joint",
+   "node": "J:fr_tibia_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "fl_coxa_joint",
+   "node": "J:fl_coxa_joint",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "fl_femur_joint",
+   "node": "J:fl_femur_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "fl_tibia_joint",
+   "node": "J:fl_tibia_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "hr_coxa_joint",
+   "node": "J:hr_coxa_joint",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "hr_femur_joint",
+   "node": "J:hr_femur_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "hr_tibia_joint",
+   "node": "J:hr_tibia_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "hl_coxa_joint",
+   "node": "J:hl_coxa_joint",
+   "axis": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "hl_femur_joint",
+   "node": "J:hl_femur_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  },
+  {
+   "name": "hl_tibia_joint",
+   "node": "J:hl_tibia_joint",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "range": [
+    -3.14,
+    3.14
+   ],
+   "qpos0": 0.0
+  }
+ ]
+}

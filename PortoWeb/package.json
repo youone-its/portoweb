@@ -1,0 +1,24 @@
+{
+  "name": "portoweb",
+  "version": "1.0.0",
+  "description": "Yuan Banny Albyan portfolio: the assembly line",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 5180",
+    "test": "vite build --logLevel warn && node --test tests/*.test.js",
+    "check": "for f in vite.config.js src/*.js src/*/*.js tests/*.js preview/*.js; do node --check \"$f\" || exit 1; done && echo \"syntax ok: $(ls vite.config.js src/*.js src/*/*.js tests/*.js preview/*.js | wc -l) files\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "private": true
+}

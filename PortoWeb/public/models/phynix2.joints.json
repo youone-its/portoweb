@@ -1,0 +1,294 @@
+{
+ "source": "phynix_in_action.xml",
+ "root": "robot",
+ "up": "z",
+ "triangles": 52941,
+ "joints": [
+  {
+   "name": "lr_coxa_joint",
+   "node": "J:lr_coxa_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lr_femur_joint",
+   "node": "J:lr_femur_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lr_tibia_joint",
+   "node": "J:lr_tibia_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rr_coxa_joint",
+   "node": "J:rr_coxa_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rr_femur_joint",
+   "node": "J:rr_femur_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rr_tibia_joint",
+   "node": "J:rr_tibia_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rc_coxa_joint",
+   "node": "J:rc_coxa_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rc_femur_joint",
+   "node": "J:rc_femur_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rc_tibia_joint",
+   "node": "J:rc_tibia_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rf_coxa_joint",
+   "node": "J:rf_coxa_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rf_femur_joint",
+   "node": "J:rf_femur_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "rf_tibia_joint",
+   "node": "J:rf_tibia_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lf_coxa_joint",
+   "node": "J:lf_coxa_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lf_femur_joint",
+   "node": "J:lf_femur_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lf_tibia_joint",
+   "node": "J:lf_tibia_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lc_coxa_joint",
+   "node": "J:lc_coxa_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lc_femur_joint",
+   "node": "J:lc_femur_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "lc_tibia_joint",
+   "node": "J:lc_tibia_joint",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "gripper_joint_0",
+   "node": "J:gripper_joint_0",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "gripper_joint_1",
+   "node": "J:gripper_joint_1",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "gripper_joint_2",
+   "node": "J:gripper_joint_2",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "gripper_joint_3",
+   "node": "J:gripper_joint_3",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "gripper_joint_4",
+   "node": "J:gripper_joint_4",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "gripper_joint_5",
+   "node": "J:gripper_joint_5",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "joint_grip1",
+   "node": "J:joint_grip1",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  },
+  {
+   "name": "joint_grip2",
+   "node": "J:joint_grip2",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "range": null,
+   "qpos0": 0.0
+  }
+ ]
+}

@@ -1,0 +1,355 @@
+/*
+ * PortoWeb design tokens ("Route Card" direction). approved 2026-12-02; v1.1 amendments per BRIEF §10.
+ * Source of truth: docs/DESIGN.md. Contrast ratios are listed there (section 2.2).
+ *
+ * Theme resolution:
+ *   1. :root                                   = light (clean lab)
+ *   2. @media (prefers-color-scheme: dark)     = dark, unless the user chose light
+ *   3. [data-theme="dark"] / [data-theme="light"] = explicit user choice (set by inline <head> script)
+ * The dark values appear twice (media query + attribute). Keep the two blocks identical.
+ *
+ * --scene-* tokens configure the three.js scene. Read them in JS with
+ * getComputedStyle(document.documentElement).getPropertyValue('--scene-robot-base').
+ * Numeric ones (metalness, roughness, intensity) are unitless numbers.
+ */
+
+/* ---------- Fonts (self-hosted, subsetted variable WOFF2; SIL OFL) ---------- */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo-var.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Martian Mono";
+  src: url("/fonts/martian-mono-var.woff2") format("woff2-variations");
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* ---------- Typography ---------- */
+  /* Add metric-matched fallbacks ("Archivo Fallback") computed with a metrics tool to avoid CLS. */
+  --font-sans: "Archivo", "Archivo Fallback", system-ui, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+  --stretch-display: 118%;
+  --stretch-body: 100%;
+  --stretch-mono: 87.5%;
+  --weight-body: 400;
+  --weight-strong: 620;
+  --weight-display: 760;
+  --weight-mono: 500;
+
+  /* Fluid scale: 360px -> 1440px viewport. Mobile 17px x 1.25, desktop 18px x 1.333. */
+  --step--1: 0.875rem;                                              /* 14px, labels/codes; floor */
+  --step-0: clamp(1.0625rem, 1.0417rem + 0.0926vw, 1.125rem);      /* 17 -> 18 */
+  --step-1: clamp(1.3281rem, 1.2708rem + 0.2546vw, 1.5rem);        /* 21.3 -> 24 */
+  --step-2: clamp(1.66rem, 1.5467rem + 0.5037vw, 2rem);            /* 26.6 -> 32 */
+  --step-3: clamp(2.075rem, 1.8783rem + 0.8741vw, 2.665rem);       /* 33.2 -> 42.6 */
+  --step-4: clamp(2.5938rem, 2.2742rem + 1.4204vw, 3.5525rem);     /* 41.5 -> 56.8 */
+  --step-5: clamp(3.2425rem, 2.7448rem + 2.212vw, 4.7356rem);      /* 51.9 -> 75.8, hero name only */
+
+  --leading-tight: 1.05;   /* display */
+  --leading-snug: 1.25;    /* headings, mono labels */
+  --leading-body: 1.55;
+  --tracking-display: -0.01em;
+  --tracking-mono: 0.04em;
+  --measure: 68ch;
+
+  /* ---------- Spacing (4px base) ---------- */
+  --space-1: 0.25rem;  /* 4 */
+  --space-2: 0.5rem;   /* 8 */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24 */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 3rem;     /* 48 */
+  --space-8: 4rem;     /* 64 */
+  --space-9: 6rem;     /* 96 */
+  --space-10: 8rem;    /* 128 */
+
+  /* ---------- Grid ---------- */
+  /* Breakpoints (use literally in media queries): tablet 600px, desktop 1024px. */
+  --grid-columns: 4;
+  --grid-gutter: 1rem;
+  --grid-margin: 1rem;
+  --content-max: 85rem; /* 1360px */
+
+  /* ---------- Shape ---------- */
+  --radius-0: 0;
+  --radius-1: 2px;
+  --border-hair: 1px;
+  --border-strong: 2px;
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* ---------- Sizing ---------- */
+  --target-min: 44px;     /* every interactive control */
+  --button-height: 48px;
+  --header-height: 56px;  /* 64px at desktop */
+  --route-strip-height: 32px;
+  --stamp-rotate: -4deg;
+
+  /* ---------- Layers ---------- */
+  --z-canvas: 0;
+  --z-panel: 1;
+  --z-route: 2;
+  --z-header: 3;
+  --z-menu: 4;
+  --z-skip: 5;
+
+  /* ---------- Motion ---------- */
+  --dur-instant: 80ms;   /* press */
+  --dur-fast: 140ms;     /* hover/focus colour */
+  --dur-base: 240ms;     /* menu, UI theme colours */
+  --dur-slow: 420ms;     /* PASS stamp */
+  --dur-scene: 600ms;    /* 3D material/light restyle, arm return */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-servo: cubic-bezier(0.3, 1.35, 0.55, 1); /* ~3% overshoot: a part seating */
+  --scroll-damping: 10;  /* per second, critically damped scroll follow (JS) */
+  --arm-damping: 6;      /* per second, cursor follow (JS) */
+
+  /* ---------- Colour: LIGHT (clean lab) ---------- */
+  --bg: #F2F3F4;
+  --surface: #FFFFFF;
+  --surface-2: #E4E6E8;
+  --ink: #15181C;          /* 16.0:1 on bg */
+  --ink-2: #4A5058;        /* 7.3:1 on bg */
+  --accent-text: #B4400A;  /* 5.1:1 on bg, 4.6:1 on surface-2 */
+  --accent-fill: #F05A14;  /* graphics only; 3.1:1 on bg */
+  --on-accent: #15181C;    /* 5.2:1 on accent-fill */
+  --line: #C5CAD0;         /* decorative only */
+  --line-strong: #7A828C;  /* 3.5:1 on bg, UI boundaries */
+  --focus: var(--accent-text);
+
+  /* ---------- 3D scene: LIGHT ---------- */
+  --scene-bg: #F2F3F4;
+  --scene-fog: #F2F3F4;
+  --scene-fog-near: 18;
+  --scene-fog-far: 40;
+  --scene-fog-density: 0;          /* 0 = use linear fog */
+  --scene-floor: #E1E4E7;
+  --scene-floor-roughness: 0.9;
+  --scene-floor-code: #15181C;
+  --scene-belt: #C9CED3;
+  --scene-belt-slat: #B3B9BF;
+  --scene-belt-roughness: 0.85;
+  --scene-rail: #D6D9DC;
+  --scene-rail-metalness: 0.9;
+  --scene-rail-roughness: 0.35;
+  /* v1.1 (BRIEF §10 A3): graphite body + safety-orange grippers and joint caps, for contrast on the white lab. */
+  --scene-robot-base: #3A3F45;
+  --scene-robot-base-metalness: 0.35;
+  --scene-robot-base-roughness: 0.45;
+  --scene-robot-dark: #1E2226;
+  --scene-robot-dark-metalness: 0.2;
+  --scene-robot-dark-roughness: 0.55;
+  --scene-robot-joint: #F05A14;     /* servo housings / joint caps */
+  --scene-robot-joint-metalness: 0;
+  --scene-robot-joint-roughness: 0.45;
+  --scene-robot-accent: #F05A14;
+  --scene-robot-accent-metalness: 0;
+  --scene-robot-accent-roughness: 0.45;
+  --scene-env-intensity: 1;
+  --scene-key: #FFFFFF;
+  --scene-key-intensity: 2.2;
+  --scene-lamp: #FFB27A;           /* unused in light (lamps off) */
+  --scene-lamp-intensity: 0;
+  --scene-hemi-sky: #FFFFFF;
+  --scene-hemi-ground: #C9CED3;
+  --scene-hemi-intensity: 1.1;
+  --scene-rim: #9FB4C8;
+  --scene-rim-intensity: 0;
+  --scene-contact-shadow-opacity: 0.35;
+  --scene-beacon: #F05A14;
+  --scene-beacon-emissive: 0.6;
+  --scene-exposure: 1;
+  /* v1.1 (BRIEF §10 A4) effect strengths: bloom pass strength, dust-haze and light-beam opacity. */
+  --scene-bloom: 0.25;
+  --scene-haze: 0.12;
+  --scene-beam: 0.035;
+  /* v1.2: weld effect when a part seats (light = v1.1 look). intensity/life/shake are multipliers. */
+  --scene-spark-intensity: 1;
+  --scene-spark-count: 28;
+  --scene-spark-life: 1;
+  --scene-flash: 3;
+  --scene-shake: 1;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --grid-columns: 8;
+    --grid-gutter: 1.5rem;
+    --grid-margin: 2rem;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --grid-columns: 12;
+    --grid-gutter: 1.5rem;
+    --grid-margin: clamp(2rem, 4vw, 4rem);
+    --header-height: 64px;
+  }
+}
+
+/* ---------- Colour + scene: DARK (dark industrial) ---------- */
+/* Block 1 of 2: system preference, unless the user explicitly picked light. Keep in sync with block 2. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0F1113;
+    --surface: #171A1D;
+    --surface-2: #22262A;
+    --ink: #E8E6E1;          /* 15.2:1 on bg */
+    --ink-2: #A3A7AC;        /* 7.8:1 on bg */
+    --accent-text: #E08A4F;  /* 7.1:1 on bg, 5.7:1 on surface-2 */
+    --accent-fill: #C8743A;  /* 5.4:1 on bg */
+    --on-accent: #0F1113;    /* 5.4:1 on accent-fill */
+    --line: #33383E;         /* decorative only */
+    --line-strong: #6B7178;  /* 3.8:1 on bg */
+    --focus: var(--accent-text);
+
+    --scene-bg: #0F1113;
+    --scene-fog: #0F1113;
+    --scene-fog-near: 0;
+    --scene-fog-far: 0;
+    --scene-fog-density: 0.045;      /* exp2 fog */
+    --scene-floor: #16181A;
+    --scene-floor-roughness: 0.95;
+    --scene-floor-code: #3A3F45;
+    --scene-belt: #1A1C1E;
+    --scene-belt-slat: #26292C;
+    --scene-belt-roughness: 0.9;
+    --scene-rail: #2A2E33;
+    --scene-rail-metalness: 0.6;
+    --scene-rail-roughness: 0.5;
+    --scene-robot-base: #8E949A;
+    --scene-robot-base-metalness: 0.85;
+    --scene-robot-base-roughness: 0.38;
+    --scene-robot-dark: #1C1F22;
+    --scene-robot-dark-metalness: 0.3;
+    --scene-robot-dark-roughness: 0.55;
+    --scene-robot-joint: #1C1F22;     /* = robot-dark: dark mode unchanged */
+    --scene-robot-joint-metalness: 0.3;
+    --scene-robot-joint-roughness: 0.55;
+    --scene-robot-accent: #C8743A;
+    --scene-robot-accent-metalness: 1;
+    --scene-robot-accent-roughness: 0.3;
+    --scene-env-intensity: 0.25;
+    --scene-key: #FFFFFF;
+    --scene-key-intensity: 0;        /* work-lamps replace the key light */
+    --scene-lamp: #FFB27A;           /* ~2700K work-lamp */
+    --scene-lamp-intensity: 40;      /* active station only; angle 34deg, penumbra 0.6, decay 2 */
+    --scene-hemi-sky: #2A3038;
+    --scene-hemi-ground: #0F1113;
+    --scene-hemi-intensity: 0.15;
+    --scene-rim: #9FB4C8;
+    --scene-rim-intensity: 0.6;
+    --scene-contact-shadow-opacity: 0.5;
+    --scene-beacon: #C8743A;
+    --scene-beacon-emissive: 0;
+    --scene-exposure: 1.1;
+    --scene-bloom: 0.8;
+    --scene-haze: 0.55;
+    --scene-beam: 0.14;
+    /* v1.2: calmer welds in the dark (bloom amplifies them): fewer, dimmer, shorter sparks. */
+    --scene-spark-intensity: 0.32;
+    --scene-spark-count: 12;
+    --scene-spark-life: 0.55;
+    --scene-flash: 0.5;
+    --scene-shake: 0.35;
+  }
+}
+
+/* Block 2 of 2: explicit user choice. Keep in sync with block 1. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0F1113;
+  --surface: #171A1D;
+  --surface-2: #22262A;
+  --ink: #E8E6E1;
+  --ink-2: #A3A7AC;
+  --accent-text: #E08A4F;
+  --accent-fill: #C8743A;
+  --on-accent: #0F1113;
+  --line: #33383E;
+  --line-strong: #6B7178;
+  --focus: var(--accent-text);
+
+  --scene-bg: #0F1113;
+  --scene-fog: #0F1113;
+  --scene-fog-near: 0;
+  --scene-fog-far: 0;
+  --scene-fog-density: 0.045;
+  --scene-floor: #16181A;
+  --scene-floor-roughness: 0.95;
+  --scene-floor-code: #3A3F45;
+  --scene-belt: #1A1C1E;
+  --scene-belt-slat: #26292C;
+  --scene-belt-roughness: 0.9;
+  --scene-rail: #2A2E33;
+  --scene-rail-metalness: 0.6;
+  --scene-rail-roughness: 0.5;
+  --scene-robot-base: #8E949A;
+  --scene-robot-base-metalness: 0.85;
+  --scene-robot-base-roughness: 0.38;
+  --scene-robot-dark: #1C1F22;
+  --scene-robot-dark-metalness: 0.3;
+  --scene-robot-dark-roughness: 0.55;
+  --scene-robot-joint: #1C1F22;     /* = robot-dark: dark mode unchanged */
+  --scene-robot-joint-metalness: 0.3;
+  --scene-robot-joint-roughness: 0.55;
+  --scene-robot-accent: #C8743A;
+  --scene-robot-accent-metalness: 1;
+  --scene-robot-accent-roughness: 0.3;
+  --scene-env-intensity: 0.25;
+  --scene-key: #FFFFFF;
+  --scene-key-intensity: 0;
+  --scene-lamp: #FFB27A;
+  --scene-lamp-intensity: 40;
+  --scene-hemi-sky: #2A3038;
+  --scene-hemi-ground: #0F1113;
+  --scene-hemi-intensity: 0.15;
+  --scene-rim: #9FB4C8;
+  --scene-rim-intensity: 0.6;
+  --scene-contact-shadow-opacity: 0.5;
+  --scene-beacon: #C8743A;
+  --scene-beacon-emissive: 0;
+  --scene-exposure: 1.1;
+  --scene-bloom: 0.8;
+  --scene-haze: 0.55;
+  --scene-beam: 0.14;
+  /* v1.2: calmer welds in the dark (bloom amplifies them): fewer, dimmer, shorter sparks. */
+  --scene-spark-intensity: 0.32;
+  --scene-spark-count: 12;
+  --scene-spark-life: 0.55;
+  --scene-flash: 0.5;
+  --scene-shake: 0.35;
+}
+
+/* Explicit light choice only needs to restore color-scheme; colours fall back to :root. */
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* ---------- Reduced motion ---------- */
+/* CSS durations collapse; JS must also read this media query and switch to the
+   static-pose / camera-cut fallbacks in DESIGN.md section 9. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-instant: 0ms;
+    --dur-fast: 140ms;   /* colour-only transitions are kept */
+    --dur-base: 120ms;   /* fades only, no translate */
+    --dur-slow: 0ms;
+    --dur-scene: 0ms;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
