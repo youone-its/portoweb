@@ -8,6 +8,9 @@ export async function generate(root, { prod = false } = {}) {
   const url = pathToFileURL(resolve(root, 'src/site/pages.js'));
   url.searchParams.set('t', String(Date.now()));
   const { pages } = await import(url.href);
+  // Rift transition keyframes (DESIGN-v2 §4), generated once per build into the stylesheet.
+  const rift = await import(pathToFileURL(resolve(root, 'src/site/rift.js')).href);
+  writeFileSync(resolve(root, 'src/styles/rift.css'), rift.riftCss());
   const input = {};
   for (const [file, doc] of pages({ prod })) {
     const out = resolve(root, file);

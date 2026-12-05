@@ -1,5 +1,6 @@
 import { $ } from './common.js';
 import './fx.js';
+import './video.js';
 
 // Abinara-1 only: click-to-load 3D viewer (never part of LCP).
 const box = $('[data-viewer3d]');

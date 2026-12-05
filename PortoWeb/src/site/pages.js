@@ -1,6 +1,6 @@
 import { html } from './html.js';
 import { head, header, footer, routeCard, configure } from './layout.js';
-import { person, stations, about, skills, skillsIntro, projects, testLog } from './content.js';
+import { person, stations, about, skills, skillsIntro, projects, testLog, units, abilities, crews, gallery } from './content.js';
 
 const ext = (href, label) => html`<a href="${href}" rel="noopener" target="_blank">${label}<span class="vh"> (opens in a new tab)</span></a>`;
 
@@ -20,7 +20,7 @@ export function still(name, { cls = '' } = {}) {
   return html`<figure class="stills ${cls}">${img('light')}${img('dark')}</figure>`;
 }
 
-const strip = (left, i) => html`<p class="titleblock" aria-hidden="true"><span>${left}</span><span>Sheet ${i + 1}/6</span></p>`;
+const strip = (left, i) => html`<p class="titleblock" aria-hidden="true"><span>${left}</span><span>Sheet ${i + 1}/${stations.length}</span></p>`;
 const stationHead = (s, i) => html`${strip(s.code, i)}<h2 class="station__title" id="${s.id}-h"><span class="vh">${s.code} · </span>${s.name}</h2>`;
 
 const spec = (body, label = 'Spec') => html`<details class="spec"><summary>${label}</summary><div class="spec__body">${body}</div></details>`;
@@ -56,21 +56,80 @@ const aboutBody = () => html`
   <p class="mono small">${about.education}</p>
   ${spec(html`<dl class="kv">${about.spec.map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}</dl>`)}`;
 
-const skillsBody = () => html`
-  <p class="lead">${skillsIntro}</p>
-  <ol class="parts">
-    ${skills.map((k) => html`<li class="part${k.n === 7 ? ' part--accent' : ''}" data-part="${k.part}">
+// v2 icons: original, 24 x 24, 2 px stroke, square caps (DESIGN-v2 §1.5). Decorative.
+const ICONS = {
+  leg: 'M5 3l7 8-4 10M3 21h10M11 9.5l2 2',
+  aperture: 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 11.5v1M1 12h2M21 12h2',
+  box: 'M3 10v11h13V10M3 10l3-4h10M13 11l8-8M15 3h6v6',
+  arm: 'M12 21a9 9 0 1 0 0-18 9 9 0 1 0 0 18M6 18l3-6 4 2 3-5M16 9l1-3M16 9l3-1',
+};
+const icon = (name) => html`<svg class="icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+const skillRow = (k) => html`<li class="part${k.n === 7 ? ' part--accent' : ''}" data-part="${k.part}">
       <span class="part__n mono" aria-hidden="true">${String(k.n).padStart(2, '0')}</span>
       <span class="part__text"><span class="part__asm mono">${k.assembly}</span><span class="part__skill">${k.plain}</span></span>
       <span class="part__state mono" aria-hidden="true"></span>
       ${spec(html`<p>${k.spec}</p>`)}
-    </li>`)}
-  </ol>`;
+    </li>`;
+// Abilities (Q/E/C/X are labels only, W2: no key handlers). Each leg pair is one slot with 2 charges.
+const skillsBody = () => html`
+  <p class="lead">${skillsIntro}</p>
+  <div class="abilities">
+    ${abilities.map((a) => html`<section class="ability${a.ultimate ? ' ability--ult' : ''}" aria-labelledby="ability-${a.key}">
+      <h3 class="ability__head" id="ability-${a.key}">
+        <span class="ability__key chamfer-s mono" aria-hidden="true">${a.key}</span>
+        ${icon(a.icon)}
+        <span class="ability__name mono">${a.name}${a.ultimate ? html` <span class="ability__ult">· Ultimate</span>` : ''}<span class="vh">: ${a.part}</span></span>
+        <span class="ability__pips" aria-hidden="true">${a.rows.map(() => html`<i></i>`)}</span>
+      </h3>
+      <ol class="parts">${a.rows.map((n) => skillRow(skills[n - 1]))}</ol>
+    </section>`)}
+  </div>`;
+
+// Unit cards (DESIGN-v2 §1.4): measured values in <dd>, bars decorative. LOCKED IN on a solid plate.
+const ticks = (n) => html`<span class="ticks" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => html`<i class="${i < n ? 'on' : ''}"></i>`)}</span>`;
+const unitCard = (u) => html`<section class="unit chamfer-l" aria-labelledby="unit-${u.id}-h" data-unit="${u.id}">
+    <span class="unit__brackets" aria-hidden="true"></span>
+    <p class="unit__no mono">Unit ${String(u.n).padStart(2, '0')} / 03</p>
+    <h3 class="unit__name" id="unit-${u.id}-h">${u.name}</h3>
+    <p class="unit__role mono">${u.role}</p>
+    <p class="unit__line">${u.line}</p>
+    <dl class="unit__stats">
+      <div class="unit__stat"><dt>DOF</dt><dd>${u.dof}</dd>${ticks(u.bars.dof)}</div>
+      <div class="unit__stat unit__stat--full"><dt>Legs</dt><dd>${u.legs}</dd>${ticks(u.bars.legs)}</div>
+      <div class="unit__stat unit__stat--full"><dt>Arm</dt><dd>${u.arm}</dd>${ticks(u.bars.arm)}</div>
+      <div class="unit__stat"><dt>Height</dt><dd>${u.height.toFixed(2)} m</dd>${ticks(u.bars.height)}</div>
+      <div class="unit__stat"><dt>Width</dt><dd>${u.width.toFixed(2)} m</dd>${ticks(u.bars.width)}</div>
+    </dl>
+    <p class="unit__asm mono">Assembling <span data-joints>0</span>/${u.dof}</p>
+    <p class="unit__lock mono"><span>Locked in</span></p>
+  </section>`;
+const unitFor = (stationId) => units.find((u) => u.station === stationId);
+
+// OP 40 roster: a table, not a card grid.
+const roster = () => html`<table class="roster">
+    <caption class="mono">Roster</caption>
+    <thead><tr><th scope="col">Unit</th><th scope="col">Role</th><th scope="col">DOF</th><th scope="col">Status</th></tr></thead>
+    <tbody>${units.map((u) => html`<tr data-roster="${u.id}"><th scope="row">${u.name}</th><td>${u.role}</td><td class="mono">${u.dof}</td><td class="mono" data-roster-state>Locked in</td></tr>`)}</tbody>
+  </table>`;
+
+// ---------- v2 media helpers (DESIGN-v2 §5) ----------
+const pad2 = (n) => String(n).padStart(2, '0');
+/** AVIF + WebP picture with explicit size (CLS). `src` has no extension. */
+const pic = (src, w, h, alt, { lazy = true, cls = '' } = {}) => html`<picture><source type="image/avif" srcset="${src}.avif"><img class="${cls}" src="${src}.webp" width="${w}" height="${h}" alt="${alt}" ${lazy ? html`loading="lazy"` : ''} decoding="async"></picture>`;
+/** Typographic figure for projects without media (§5.4, Decision 4): honest, not placeholder art. */
+const noCapture = (p, cls = '') => html`<div class="nocap ${cls}" role="img" aria-label="No capture on file for ${p.title}"><span class="nocap__wo mono" aria-hidden="true">${p.wo}</span><span class="nocap__title" aria-hidden="true">${p.title}</span><span class="nocap__note mono" aria-hidden="true">Fig. 01 · No capture on file</span></div>`;
+/** Muted looping clip: plays only in view, never with reduced motion / Save-Data / Pause line (video.js). */
+const videoFig = (f, n) => html`<figure class="fig vid${f.vertical ? ' vid--tall' : ''}" data-video>
+        <div class="vid__frame"><video muted loop playsinline preload="none" poster="${f.poster}" width="${f.width}" height="${f.height}"><source src="${f.src}" type="video/mp4"></video></div>
+        <figcaption class="fig__cap mono"><span>Fig. ${pad2(n)} · ${f.caption}</span><button type="button" class="toggle vid__toggle" aria-pressed="false" data-video-toggle>Pause<span class="vh"> video</span></button></figcaption>
+      </figure>`;
 
 // Preview card content (BRIEF §10 A2), one per project. Rendered into a <template> so its images
 // only load when a preview opens. `eager` is for the server-rendered /projects/ viewer.
 const woCard = (p, { eager = false } = {}) => html`<div class="wo-card" data-slug="${p.slug}">
-    <span class="wo-card__media"><img class="wo-card__img" src="${p.image.src}" width="${p.image.width}" height="${p.image.height}" alt="" ${eager ? '' : html`loading="lazy"`} decoding="async"></span>
+    <span class="wo-card__media">${p.preview
+    ? html`<video class="wo-card__img" muted loop playsinline preload="none" poster="${p.preview.poster}" width="${p.preview.width}" height="${p.preview.height}" data-preview-video><source src="${p.preview.video}" type="video/mp4"></video>`
+    : p.image ? pic(p.image.src, p.image.width, p.image.height, '', { lazy: !eager, cls: 'wo-card__img' }) : noCapture(p, 'nocap--card')}</span>
     <p class="wo-card__fig mono">Fig. ${p.wo} · ${p.caption}</p>
     <p class="wo-card__title">${p.title}</p>
     <p class="wo-card__line">${p.oneLiner}</p>
@@ -92,11 +151,20 @@ const workBody = () => html`
   <p><a class="btn" href="/projects/">See all work orders <span aria-hidden="true">→</span></a></p>
   ${previewParts()}`;
 
+// Crews (§5.2): a table at the top of OP 40. Logos on white plates in both themes, original colours.
+const crewsTable = () => html`<table class="crews">
+    <caption class="mono">Crews</caption>
+    <thead class="vh"><tr><th scope="col">Logo</th><th scope="col">Organisation</th><th scope="col">Role</th></tr></thead>
+    <tbody>${crews.map((c) => html`<tr><td class="crews__logo"><img src="${c.logo}" width="64" height="40" alt="" loading="lazy" decoding="async"></td><th scope="row">${c.name}</th><td>${c.role}</td></tr>`)}</tbody>
+  </table>`;
+
 const testBody = () => html`
+  ${crewsTable()}
   <p class="lead">Every role I’ve held, newest first. Each one passed.</p>
+  ${roster()}
   <ol class="log">
     ${testLog.map((t, i) => html`<li class="log__row">
-      <p class="log__stamp mono"><span class="stamp">Test ${String(i + 1).padStart(2, '0')} · Pass</span></p>
+      <p class="log__stamp mono"><span class="tag">Test ${String(i + 1).padStart(2, '0')} · Pass</span></p>
       <h3 class="log__role">${t.role}</h3>
       <p class="log__when mono">${t.when}</p>
       <p class="log__plain">${t.plain}</p>
@@ -105,6 +173,7 @@ const testBody = () => html`
   </ol>`;
 
 const dispatchBody = () => html`
+  <p class="route-stamp mono" data-route-stamp hidden><span class="stamp">Route complete</span></p>
   <p class="lead">Finished robots ship from here. So do messages.</p>
   <div class="actions actions--big">
     <a class="btn btn--primary btn--big" href="${person.cv}" download>Download CV <span class="btn__meta">(PDF, ${person.cvSize})</span></a>
@@ -113,17 +182,81 @@ const dispatchBody = () => html`
   <p class="dispatch__address"><span class="mono small">Email</span> <span class="copyable">${person.email}</span></p>
   <p class="inline-links">${ext(person.linkedin, 'LinkedIn')} ${ext(person.github, 'GitHub')}</p>`;
 
-const bodies = [null, aboutBody, skillsBody, workBody, testBody, dispatchBody];
-const stillFor = [null, 'fiamv1', 'phynix2', 'fiammettav2', 'line', 'line'];
+// OP 45 Shop floor (DESIGN-v2 §5.3): the gallery is filled in from content.gallery.
+const floorBody = () => {
+  const rows = [];
+  for (let k = 0; k < gallery.length; k += 2) rows.push(gallery.slice(k, k + 2));
+  return html`<p class="lead">Photos from the lab, the team and the renders.</p>
+  <div class="floor">${rows.map((row, r) => html`<div class="floor__row${r % 2 ? ' floor__row--flip' : ''}">${row.map((g, k) => html`<figure class="floor__fig floor__fig--${g.frame}">
+      <a class="floor__link" href="/media/floor-${g.id}-full.avif">${pic(`/media/floor-${g.id}`, g.w, g.h, g.alt)}<span class="vh"> (full-size image)</span></a>
+      <figcaption class="fig__cap mono">Fig. 45-${pad2(r * 2 + k + 1)} · ${g.caption}</figcaption>
+    </figure>`)}</div>`)}</div>`;
+};
+
+const bodies = [null, aboutBody, skillsBody, workBody, testBody, floorBody, dispatchBody];
+const stillFor = [null, 'fiamv1', 'phynix2', 'fiammettav2', 'line', null, null]; // OP 45 has photos; OP 50 none
 
 // ---------- Home ----------
+
+// Splash plate (DESIGN-v2 §3.2/§3.6): shown only while html[data-splash]. Shot 1 as SVG (classes only:
+// the CSP forbids style attributes), boot readout, and the three actions. role=presentation:
+// screen readers read the hero underneath; the real controls are the buttons and the CV link.
+const splashPlate = () => html`
+<div class="splash" role="presentation">
+  <svg class="splash__art" aria-hidden="true" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+    <rect class="sp-sky" width="1440" height="900"/>
+    <rect class="sp-ground" y="640" width="1440" height="260"/>
+    <rect class="sp-reflect" x="562" y="652" width="132" height="120"/>
+    <polygon class="sp-wall" points="380,640 380,330 720,236 1060,330 1060,640"/>
+    <polygon class="sp-roof" points="360,336 720,226 1080,336 1080,350 720,242 360,350"/>
+    <rect class="sp-window" x="548" y="418" width="160" height="100"/>
+    <path class="sp-frame" d="M548 418h160v100H548zM628 418v100M548 468h160"/>
+    <rect class="sp-door" x="780" y="470" width="190" height="170"/>
+    <path class="sp-slats" d="M780 490h190M780 510h190M780 530h190M780 550h190M780 570h190M780 590h190M780 610h190"/>
+    <text class="sp-stencil" x="875" y="460" text-anchor="middle">LINE 01</text>
+    <rect class="sp-pole" x="1196" y="300" width="8" height="340"/>
+    <path class="sp-pole" d="M1200 300h-60v8h60z"/>
+    <polygon class="sp-glow" points="1132,310 1156,310 1250,640 1040,640"/>
+  </svg>
+  <div class="splash__hud">
+    <div class="splash__boot" aria-hidden="true">
+      <p class="mono"><span>System boot</span> <span><span data-splash-pct>000</span> %</span></p>
+      <div class="splash__bar"><i data-splash-fill></i></div>
+      <p class="mono splash__log" data-splash-log>&nbsp;</p>
+    </div>
+    <div class="splash__actions">
+      <a class="splash__cv" href="${person.cv}" download>Download CV <span class="btn__meta">(PDF)</span></a>
+      <button type="button" class="btn chamfer-m splash__btn" data-splash-skip="quiet">Skip, sound off</button>
+      <button type="button" class="btn btn--primary chamfer-m splash__btn" data-splash-skip="sound">Skip intro</button>
+    </div>
+  </div>
+</div>`;
+
+// Shift bar (DESIGN-v2 §1.2): replaces the route-card rail on home. Scores + 7 chamfered segments;
+// phones get one 44 px button that opens the station list.
+const shiftBar = () => html`
+<nav class="shift" aria-label="Line stations">
+  <p class="shift__score mono"><span class="shift__label">Ops passed</span> <b data-ops>00</b><span class="shift__station" data-shift-station></span></p>
+  <button type="button" class="shift__toggle mono" aria-expanded="false" aria-controls="shift-list">
+    <span data-shift-now>OP 00 / 50 · Start</span>
+    <span class="shift__ticks" aria-hidden="true">${stations.map(() => html`<i></i>`)}</span>
+    <span><span data-shift-units>0</span>/3</span>
+  </button>
+  <ol class="shift__list" id="shift-list">
+    ${stations.map((st) => html`<li><a class="shift__seg chamfer-s" href="#${st.id}" data-op="${st.id}"><span class="shift__code mono">${st.code.replace('OP ', '')}</span><span class="shift__name mono">${st.code} · ${st.name}</span><span class="shift__pass mono" aria-hidden="true">Pass</span><span class="vh shift__done"></span></a></li>`)}
+  </ol>
+  <p class="shift__score shift__score--units mono"><b data-units>00</b>/03 <span class="shift__label">Units locked</span></p>
+</nav>`;
 
 export function homePage() {
   return html`${head({ page: 'home', entry: '/src/pages/home.js', description: `${person.name}: I build legged robots and the software around them. IT student at ITS Surabaya, Abinara-1 robotics team.` })}
 ${header('home')}
+${splashPlate()}
 <div class="line-canvas" aria-hidden="true"></div>
 <div class="callouts" aria-hidden="true" hidden><span class="callout"></span><span class="callout"></span></div>
-${routeCard('rail')}
+${shiftBar()}
+<div class="feed" aria-hidden="true"></div>
+<p class="vh" role="status" data-status></p>
 <main id="main" tabindex="-1" class="line">
   <section class="station station--hero" id="op-00" aria-labelledby="op-00-h" data-station="0">
     <div class="station__window">
@@ -145,9 +278,10 @@ ${routeCard('rail')}
     <div class="panel">${hero('home')}</div>
   </section>
   ${stations.slice(1).map((s, k) => html`
-  <section class="station" id="${s.id}" aria-labelledby="${s.id}-h" data-station="${k + 1}">
-    <div class="station__window"></div>
+  <section class="station${unitFor(s.id) ? ' station--star' : ''}" id="${s.id}" aria-labelledby="${s.id}-h" data-station="${k + 1}">
+    <div class="station__window">${unitFor(s.id) ? html`<span class="view-brackets" aria-hidden="true"></span>` : ''}</div>
     <div class="panel">${stationHead(s, k + 1)}${bodies[k + 1]()}</div>
+    ${unitFor(s.id) ? unitCard(unitFor(s.id)) : ''}
   </section>`)}
 </main>
 ${footer()}`;
@@ -166,7 +300,7 @@ ${header('lite')}
     </section>
     ${stations.slice(1).map((s, k) => html`
     <section class="lite-station" id="${s.id}" aria-labelledby="${s.id}-h">
-      ${s.id === 'op-50' ? '' : still(stillFor[k + 1], { cls: 'lite-station__still' })}
+      ${stillFor[k + 1] ? still(stillFor[k + 1], { cls: 'lite-station__still' }) : ''}
       <div class="lite-station__text">${stationHead(s, k + 1)}${bodies[k + 1]()}</div>
     </section>`)}
   </main>
@@ -176,7 +310,7 @@ ${footer()}`;
 
 // ---------- Projects index ----------
 
-const thumb = (p, cls) => html`<img class="${cls}" src="${p.image.src}" width="${p.image.width}" height="${p.image.height}" alt="" loading="lazy" decoding="async">`;
+const thumb = (p, cls) => (p.image ? pic(p.image.src, p.image.width, p.image.height, '', { cls }) : noCapture(p, `nocap--thumb ${cls}`));
 
 export function projectsPage() {
   const first = projects[0];
@@ -211,6 +345,29 @@ ${footer()}`;
 }
 
 // ---------- Project detail ----------
+
+// Figures below the title block and lead, so the h1 stays the LCP element (§5.4).
+const viewer3d = (n) => html`<figure class="fig viewer3d" data-viewer3d>
+        <div class="viewer3d__stage">
+          ${still('line', { cls: 'viewer3d__poster' })}
+          <button type="button" class="btn btn--primary viewer3d__load" data-viewer3d-load>Load the 3D robots <span class="btn__meta">(about 2 MB)</span></button>
+        </div>
+        <div class="viewer3d__controls" data-viewer3d-controls hidden>
+          <label class="mono" for="explode">Explode</label>
+          <input type="range" id="explode" min="0" max="100" value="0" data-viewer3d-explode>
+          <button type="button" class="toggle" data-viewer3d-rot="-1">Rotate left</button>
+          <button type="button" class="toggle" data-viewer3d-rot="1">Rotate right</button>
+        </div>
+        <figcaption class="fig__cap mono">Fig. ${pad2(n)} · Phynix2, Fiamv1 and FiammettaV2. Drag the slider to pull each robot apart joint by joint.</figcaption>
+      </figure>`;
+function projectFigures(p) {
+  if (!p.figures) return html`<figure class="fig">${noCapture(p)}<figcaption class="fig__cap mono">Fig. 01 · No capture on file. Screenshots to come.</figcaption></figure>`;
+  return p.figures.map((f, i) => {
+    if (f.kind === 'video') return videoFig(f, i + 1);
+    if (f.kind === 'viewer') return viewer3d(i + 1);
+    return html`<figure class="fig">${pic(f.src, f.width, f.height, f.alt, { cls: 'fig__img' })}<figcaption class="fig__cap mono">Fig. ${pad2(i + 1)} · ${f.caption}</figcaption></figure>`;
+  });
+}
 
 export function projectPage(p) {
   const i = projects.indexOf(p);
@@ -249,24 +406,7 @@ ${header('project')}
       <p>${p.problem}</p>
       <h2>What I built</h2>
       <p>${p.built}</p>
-      <figure class="fig">
-        <img class="fig__img" src="${p.image.src}" width="${p.image.width}" height="${p.image.height}" alt="Placeholder: ${p.caption}" loading="lazy" decoding="async">
-        <figcaption class="fig__cap mono">Fig. 01 · ${p.caption}</figcaption>
-      </figure>
-      ${p.slug === 'abinara-1' ? html`
-      <figure class="fig viewer3d" data-viewer3d>
-        <div class="viewer3d__stage">
-          ${still('line', { cls: 'viewer3d__poster' })}
-          <button type="button" class="btn btn--primary viewer3d__load" data-viewer3d-load>Load the 3D robots <span class="btn__meta">(about 2 MB)</span></button>
-        </div>
-        <div class="viewer3d__controls" data-viewer3d-controls hidden>
-          <label class="mono" for="explode">Explode</label>
-          <input type="range" id="explode" min="0" max="100" value="0" data-viewer3d-explode>
-          <button type="button" class="toggle" data-viewer3d-rot="-1">Rotate left</button>
-          <button type="button" class="toggle" data-viewer3d-rot="1">Rotate right</button>
-        </div>
-        <figcaption class="fig__cap mono">Fig. 02 · Phynix2, Fiamv1 and FiammettaV2. Drag the slider to pull each robot apart joint by joint.</figcaption>
-      </figure>` : ''}
+      ${projectFigures(p)}
       <h2>Results</h2>
       <ul class="results">${p.results.map((r) => html`<li>${r}</li>`)}</ul>
       ${spec(html`<ul>${p.notes.map((n) => html`<li>${n}</li>`)}</ul>`, 'Engineering notes')}

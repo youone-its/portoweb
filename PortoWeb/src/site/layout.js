@@ -1,18 +1,37 @@
 import { createHash } from 'node:crypto';
 import { html } from './html.js';
 import { person, stations } from './content.js';
+import { splashDecision } from '../splash-state.js';
 
 const SITE = 'Yuan Banny Albyan';
 
 // Inline, render-blocking on purpose: sets the saved theme before first paint (no flash).
 // Also marks Pause line, so CSS-only effects (page transition, stamps) stop with it from first paint.
-const THEME_BOOT = "var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;if(localStorage.getItem('pause')==='on')d.setAttribute('data-paused','')}catch(e){}d.classList.add('js');";
+const THEME_BOOT = "var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')d.dataset.theme=t;if(localStorage.getItem('pause')==='on')d.setAttribute('data-paused','');if(sessionStorage.getItem('rift')==='1'){sessionStorage.removeItem('rift');if(!('CSSViewTransitionRule' in window)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!d.hasAttribute('data-paused'))d.setAttribute('data-rift','in')}}catch(e){}d.classList.add('js');";
 // Home only: honour a saved "Lite" preference before anything loads (keeps #op-50 etc.).
 const LITE_REDIRECT = "try{if(localStorage.getItem('line')==='lite')location.replace('/lite/'+location.hash)}catch(e){}";
 
+// Home only (DESIGN-v2 §3.2): decide on the full-screen splash before first paint, using the tested
+// splashDecision() itself. Any key/click/wheel/touch ends it even if the main module never loads.
+// "Skip, sound off" persists sound off here too. The hero is never hidden (it stays the LCP element).
+const SPLASH_BOOT = `(function(decide){try{var d=document.documentElement,ls=localStorage,ss=sessionStorage,`
+  + `n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];`
+  + `var force=/[?&]splash=1(&|$)/.test(location.search);`
+  + `if(!decide({force:force,seen:ss.getItem('splash')==='1',hash:location.hash,path:location.pathname,`
+  + `reload:!!n&&n.type==='reload',backForward:!!n&&n.type==='back_forward',`
+  + `reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,saveData:!!(navigator.connection&&navigator.connection.saveData),`
+  + `lite:ls.getItem('line')==='lite',paused:ls.getItem('pause')==='on',webgl2:'WebGL2RenderingContext' in window}))return;`
+  + `d.setAttribute('data-splash','');if(force)d.setAttribute('data-splash-replay','');ss.setItem('splash','1');var T=['keydown','click','wheel','touchend'];`
+  // end() is a no-op once the splash is over (it may have ended on its own via home.js): otherwise a
+  // later click would set data-splash-ended and flash the plate's fade-out again.
+  + `var end=function(e){T.forEach(function(t){removeEventListener(t,end,true)});if(!d.hasAttribute('data-splash'))return;`
+  + `var q=e&&e.target&&e.target.closest&&e.target.closest('[data-splash-skip="quiet"]');if(q)ls.setItem('sound','off');`
+  + `d.removeAttribute('data-splash');d.setAttribute('data-splash-ended','')};`
+  + `T.forEach(function(t){addEventListener(t,end,{capture:true,passive:true})})}catch(x){}})(${splashDecision.toString()});`;
+
 const sha256 = (text) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 /** Inline <script> body for a page. Its hash goes into the CSP, so keep it a pure constant. */
-export const inlineScript = (page) => THEME_BOOT + (page === 'home' ? LITE_REDIRECT : '');
+export const inlineScript = (page) => THEME_BOOT + (page === 'home' ? LITE_REDIRECT + SPLASH_BOOT : '');
 
 // SEC-002. GitHub Pages can't send headers, so the policy is a <meta> (production builds only:
 // the Vite dev server needs its own inline client and a websocket).

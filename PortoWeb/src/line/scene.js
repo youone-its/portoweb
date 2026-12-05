@@ -6,7 +6,10 @@ import { loadRobot, loadClip, applyClip, clipPose, setJoint, part, strideSpeed, 
 import { readTokens, robotMaterials, dressRobot, applyMaterialTokens, mixTokens, environment, contactTexture, contactShadow, footprint, disposeTree } from './look.js';
 import { clamp01, lerp, smoothstep, span, damp, stationAt, assembly } from './timeline.js';
 import { placement, showcase, groundY, BELT_Y, LINE_TO, STATION_X, GATE_X } from './placement.js';
+import { lockState } from './shift.js';
 import { createEffects } from './effects.js';
+import { splashPath } from '../splash-state.js';
+import { buildShell } from './splash-shell.js';
 import { solveCCD, makeChain } from './ik.js';
 
 const BELT_W = 1.1;
@@ -221,7 +224,7 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
     for (const r of Object.values(robots)) if (r.shadow) r.shadow.material.opacity = t['contact-shadow-opacity'];
     beaconMat.color.copy(t.beacon);
     effects.setTokens(t);
-    bloom?.setLook(t.bloom, t.bg.r + t.bg.g + t.bg.b > 1.5);
+    bloom?.setLook(t.bloom, t['bloom-threshold'], t.bg.r + t.bg.g + t.bg.b > 1.5);
     dirty = true;
   }
   function setTheme() {
@@ -385,8 +388,14 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
   let gateOpened = false;
   let noShadows = false;
   let lastPointerMove = -1e9;
+  let shell = null; // splash exterior (only while the splash runs)
+  const lockedPrev = {};
+  const heroPose = () => {
+    const p = stationPose(0, 0, { pos: new THREE.Vector3(), target: new THREE.Vector3() });
+    if (tier.mobile && !tier.wide) p.pos.sub(p.target).multiplyScalar(1.55).add(p.target);
+    return { pos: p.pos.toArray(), target: p.target.toArray() };
+  };
   let lampK = 0;
-  let showcaseActive = false;
   const weldAt = new THREE.Vector3();
   const seatedPrev = new Map();
   const mobileOnly = (name) => tier.mobile && !tier.wide && state.logRobot != null && ['fiamv1', 'phynix2', 'fiammettav2'][state.logRobot % 3] !== name;
@@ -529,6 +538,13 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
       if (r.root.visible && r.cfg.arm) driveArm(r, armMode, armK, dt);
     }
 
+    // Lock-in (DESIGN-v2 §1.4): first forward crossing of a unit's last seat -> one shake + one scan.
+    const locks = lockState(s, R);
+    for (const id of Object.keys(locks)) {
+      if (locks[id] && !lockedPrev[id] && target > prevS && animate && robots[id]?.root.visible) effects.lockIn(robots[id].body);
+      lockedPrev[id] = locks[id];
+    }
+
     // Gate rises at Dispatch.
     const gateK = i === 5 ? (R ? 1 : smoothstep(span(p, 0, 0.12))) : 0;
     gate.position.y = BELT_Y + 0.3 + gateK * 0.7;
@@ -545,6 +561,18 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
     camera.position.copy(pose.pos);
     if (animate) camera.position.add(effects.shake(dt));
     camera.lookAt(pose.target);
+
+    // Splash (DESIGN-v2 §3.5): one camera spline from the street, through the window, to this exact
+    // hero pose. state.splash.t() is the splash clock in seconds.
+    if (state.splash && shell) {
+      const sp = splashPath(state.splash.t(), heroPose());
+      camera.position.set(...sp.pos);
+      camera.lookAt(...sp.target);
+      shell.setInside(sp.inside);
+      shell.update(camera.position);
+      if (state.splash.t() >= 2.0 && !poweredOn) { poweredOn = true; } // shot 4: line powers on
+      dirty = true;
+    }
 
     // Lights follow the active station.
     const stationK = i === 0 ? powered : smoothstep(span(p, 0.1, 0.25)) * powered;
@@ -576,7 +604,6 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
       lamp: { pos: lamp.position, target: lamp.target.position, k: lampK, angle: lamp.angle },
       showcase: scRobot?.body ?? null,
     });
-    showcaseActive = !!anchors;
     if (onCallouts) onCallouts(anchors && scRobot ? callouts(scRobot, anchors) : null);
   }
 
@@ -637,8 +664,8 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
     noticeChanges(now);
     // Ambient-only animation (dust drift, scan sweep) runs at 30 fps to save power.
     const animate = !state.paused && !state.reduced;
-    const ambient = animate && (showcaseActive || (effects.fx.dust && lampK > 0.01));
-    const driven = tween || continuous(sSmooth) || now <= awakeUntil || sSmooth !== state.s || dirty || effects.busy();
+    const ambient = animate && effects.fx.dust && lampK > 0.01; // (the scan is one-shot now: effects.busy())
+    const driven = tween || continuous(sSmooth) || now <= awakeUntil || sSmooth !== state.s || dirty || effects.busy() || !!state.splash;
     if (!driven && !(ambient && (frameNo++ & 1) === 0)) return;
     if (!driven) dirty = true;
     if (tween) {
@@ -714,6 +741,7 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
     });
     await ensure('fiamv1');
     if (disposed) throw new Error('3D line disposed during boot');
+    if (state.splash) shell = buildShell(scene, heroPose());
     update(0, performance.now());
     renderer.render(scene, camera);
     document.addEventListener('visibilitychange', onVis);
@@ -728,7 +756,22 @@ export async function createLine({ host, state, tier, onProgress, onLog, onEvent
     resize,
     setTheme,
     powerOn() { poweredOn = true; dirty = true; wake(); },
-    invalidate() { dirty = true; wake(); },
+    /** Splash over (played out or skipped): drop the exterior, the scroll camera takes over in place. */
+    endSplash() {
+      state.splash = null;
+      shell?.dispose();
+      shell = null;
+      poweredOn = true;
+      dirty = true;
+      wake();
+    },
+    invalidate() {
+      dirty = true;
+      wake();
+      if (!running && !disposed && !document.hidden) { last = performance.now(); renderer.setAnimationLoop(frame); running = true; }
+    },
+    /** Leaving the page: stop rendering (the canvas keeps its last frame for the transition snapshot). */
+    freeze() { renderer.setAnimationLoop(null); running = false; },
     dispose,
   };
 }

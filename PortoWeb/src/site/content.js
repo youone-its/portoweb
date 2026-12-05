@@ -17,9 +17,8 @@ export const person = {
   photo: '/img/badge', // + .avif/.webp/.jpg, 192 px square, cropped from the owner's portrait (D5)
 };
 
-// One shared image for every project until real screenshots arrive (BRIEF §9, D12).
-// To give a project its own image later, change `image` on that project only.
-const PLACEHOLDER = { src: '/img/wo-placeholder.svg', width: 1600, height: 900 };
+// Project media (DESIGN-v2 §5.4). `image` is the work-order still (src without extension: .avif + .webp);
+// null = no media yet, shown as the typographic "NO CAPTURE ON FILE" figure. Files: tools/media.py.
 
 export const stations = [
   { id: 'op-00', code: 'OP 00', name: 'Line start', short: 'START' },
@@ -27,7 +26,29 @@ export const stations = [
   { id: 'op-20', code: 'OP 20', name: 'Skills', short: 'SKILLS' },
   { id: 'op-30', code: 'OP 30', name: 'Work orders', short: 'WORK' },
   { id: 'op-40', code: 'OP 40', name: 'Test run', short: 'TEST' },
+  { id: 'op-45', code: 'OP 45', name: 'Shop floor', short: 'FLOOR' }, // v2 (DESIGN-v2 §5.1): gallery station
   { id: 'op-50', code: 'OP 50', name: 'Dispatch', short: 'SHIP' },
+];
+
+// ---------- v2 Shift Mode (DESIGN-v2 §1.4 / §1.5) ----------
+// Unit cards: measured values only (DOF from *.joints.json, H/W as measured on site). No mass (W3).
+// Bars are normalised to the largest robot, 10 ticks.
+export const units = [
+  { n: 1, id: 'fiamv1', name: 'Fiamv1', station: 'op-10', role: 'Runner', line: 'Small, light, first to walk. Our gait test bed.',
+    dof: 12, legs: 4, arm: 'None', height: 0.35, width: 0.58, bars: { dof: 5, legs: 7, arm: 0, height: 3, width: 5 } },
+  { n: 2, id: 'phynix2', name: 'Phynix2', station: 'op-20', role: 'Utility', line: 'Six legs for stability, one arm for work.',
+    dof: 26, legs: 6, arm: '6+GRP', height: 0.49, width: 0.48, bars: { dof: 10, legs: 10, arm: 10, height: 5, width: 4 } },
+  { n: 3, id: 'fiammettav2', name: 'FiammettaV2', station: 'op-30', role: 'Heavy handler', line: 'Our biggest: carries the arm at working height.',
+    dof: 20, legs: 4, arm: '6+GRP', height: 1.01, width: 1.19, bars: { dof: 8, legs: 7, arm: 10, height: 10, width: 10 } },
+];
+
+// Abilities: Phynix2's legs in pairs (2 charges each) + the arm as the ultimate. Labels only (W2):
+// there are no key handlers. `rows` are skill numbers (order kept from v1).
+export const abilities = [
+  { key: 'Q', name: 'Control', part: 'Front legs', rows: [1, 2], icon: 'leg' },
+  { key: 'E', name: 'Sense', part: 'Middle legs', rows: [3, 4], icon: 'aperture' },
+  { key: 'C', name: 'Ship', part: 'Rear legs', rows: [5, 6], icon: 'box' },
+  { key: 'X', name: 'Reach', part: 'Arm and gripper', rows: [7], icon: 'arm', ultimate: true },
 ];
 
 export const about = {
@@ -88,8 +109,18 @@ export const projects = [
       'As General Manager (since Nov 2026): I lead mechanics, electronics, programming, PR and sponsorship through research and competitions. I set up a WhatsApp bot for requests and reminders, and a NAS for sharing large STL files.',
     ],
     stack: 'IsaacLab, PPO, USD, inverse kinematics, Git, Weights & Biases',
-    image: PLACEHOLDER,
-    caption: 'Abinara-1 robots, image to come',
+    image: { src: '/media/abinara-fia3', width: 1280, height: 720 },
+    caption: 'Render of FiammettaV2 on rough ground',
+    preview: { video: '/media/rl-preview.mp4', poster: '/media/rl-preview-poster.avif', width: 854, height: 480 },
+    figures: [
+      { kind: 'video', src: '/media/rl.mp4', poster: '/media/rl-poster.avif', width: 1280, height: 720,
+        caption: 'Our quadruped learning to walk up stairs and over rough ground in IsaacLab (simulation, 10 s excerpt)' },
+      { kind: 'video', src: '/media/pinix.mp4', poster: '/media/pinix-poster.avif', width: 848, height: 478,
+        caption: 'Phynix2 navigating a test course in simulation (10 s excerpt)' },
+      { kind: 'viewer' },
+      { kind: 'image', src: '/media/abinara-fia3', width: 1280, height: 720,
+        caption: 'Render of FiammettaV2', alt: 'Render of FiammettaV2: a white quadruped with black legs standing on grey rocky ground.' },
+    ],
   },
   {
     slug: 'storavest',
@@ -118,8 +149,15 @@ export const projects = [
       'Integration: device-to-server communication feeding the dashboard in real time.',
     ],
     stack: 'AI model, IoT device, web dashboard',
-    image: PLACEHOLDER,
-    caption: 'STORAVEST dashboard, image to come',
+    image: { src: '/media/storavest-dashboard', width: 1280, height: 720 },
+    caption: 'STORAVEST dashboard: temperature, humidity and CO₂ per barn',
+    figures: [
+      { kind: 'image', src: '/media/storavest-dashboard', width: 1280, height: 720,
+        caption: 'STORAVEST dashboard: temperature, humidity and CO₂ per barn, with a one-hour forecast',
+        alt: 'The STORAVEST "Data Historis" dashboard: current temperature, humidity and CO₂ readings above a line chart with a forecast.' },
+      { kind: 'image', src: '/media/storavest-landing', width: 1008, height: 731,
+        caption: 'STORAVEST landing page', alt: 'The STORAVEST landing page: "Smart Barn STORAVEST" over an aerial photo of green crop terraces.' },
+    ],
   },
   {
     slug: 'interaksiku',
@@ -150,8 +188,12 @@ export const projects = [
       'Games: inclusive Scratch games designed around the tracker’s strengths.',
     ],
     stack: 'Python, OpenCV, Scratch',
-    image: PLACEHOLDER,
-    caption: 'Interaksiku activity station, image to come',
+    image: { src: '/media/interaksiku-poster', width: 478, height: 850 },
+    caption: 'Interaksiku: hand tracking on a projected wall',
+    figures: [
+      { kind: 'video', vertical: true, src: '/media/interaksiku.mp4', poster: '/media/interaksiku-poster.avif', width: 478, height: 850,
+        caption: 'A student at SLB Galuh Handayani washes a projected sink with hand gestures: the camera tracks the hand (5 s excerpt)' },
+    ],
   },
   {
     slug: 'balikpapan-ar-tour',
@@ -181,8 +223,8 @@ export const projects = [
       'Offline: content cached on the device ahead of time.',
     ],
     stack: 'Flutter, Unity AR',
-    image: PLACEHOLDER,
-    caption: 'Balikpapan AR tour, image to come',
+    image: null, // no media yet: typographic "NO CAPTURE ON FILE" figure (DESIGN-v2 §5.4, Decision 4)
+    caption: 'No capture on file',
   },
   {
     slug: 'its-robotic-platform',
@@ -213,8 +255,8 @@ export const projects = [
       'Auth and analytics added to enable targeted follow-ups.',
     ],
     stack: 'Next.js, Node, MySQL',
-    image: PLACEHOLDER,
-    caption: 'ITS Robotic registration, image to come',
+    image: null,
+    caption: 'No capture on file',
   },
   {
     slug: 'wonderful-photostudio',
@@ -243,8 +285,8 @@ export const projects = [
       'Built and delivered solo in about two months.',
     ],
     stack: 'Booth sync software, payment gateway',
-    image: PLACEHOLDER,
-    caption: 'Wonderful Photostudio booth, image to come',
+    image: null,
+    caption: 'No capture on file',
   },
 ];
 
@@ -261,4 +303,30 @@ export const testLog = [
   { role: 'AR mobile developer, Balikpapan', when: 'Oct 2024 – Oct 2025', plain: 'I built an AR tour app for a public garden.', spec: ['~500 visitors', '98 % crash-free, 4.7 / 5', 'Low-signal reliability +70–90 %'] },
   { role: 'OlimpIT staff, ARA 6.0', when: 'Oct 2024 – Feb 2025', plain: 'I ran the platform and problems for a high-school IT competition.', spec: ['99.5 % uptime during events', 'Problem sets for 100+ participants', '30 % higher clarity score, 100 % on-time release'] },
   { role: 'Webinar speaker', when: '2025', plain: 'I taught an interactive programming webinar.', spec: ['100+ attendees', '92 % rated it helpful', 'Workshop sign-ups +30 %'] },
+];
+
+// ---------- v2 media (DESIGN-v2 §5.2 / §5.3; BRIEF §11 V5, §12 W3, §13) ----------
+// Crews: role text includes "since ..." only when known (W3: no years for RAHMAt / BRICS_Edu).
+export const crews = [
+  { name: 'Abinara-1', role: 'General Manager · since Nov 2026', logo: '/media/crew-abinara.webp' },
+  { name: 'STORAVEST', role: 'Chief Technology Officer · since Jan 2026', logo: '/media/crew-storavest.webp' },
+  { name: 'RAHMAt', role: 'Member', logo: '/media/crew-rahmat.webp' },
+  { name: 'BRICS_Edu', role: 'Member', logo: '/media/crew-brics.webp' },
+];
+
+// Shop floor gallery: photos come in pairs (one wide 16:9 + one tall 4:5); the wide side alternates.
+// All six cleared for public display (BRIEF §13). EXIF stripped by re-encoding (tools/media.py).
+export const gallery = [
+  { id: 'fia2', frame: 'wide', w: 960, h: 540, caption: 'Big quadruped (before revision)',
+    alt: 'Render of an earlier version of our large quadruped: white body, black legs, camera bar on the front.' },
+  { id: 'mentorarm', frame: 'tall', w: 640, h: 800, caption: 'Robot build session',
+    alt: 'A dark grey teaching arm on the green lab floor, surrounded by tools and cables.' },
+  { id: 'hiling', frame: 'tall', w: 576, h: 720, caption: 'Team trip to the beach',
+    alt: 'Yuan and friends on a beach, posing under a tree by the sea.' },
+  { id: 'gm', frame: 'wide', w: 960, h: 540, caption: 'Abinara-1 general meeting',
+    alt: 'The Abinara-1 team posing with the team flag, Yuan among them.' },
+  { id: 'firstday', frame: 'wide', w: 960, h: 540, caption: 'My first day with the team',
+    alt: 'A large group photo of new Abinara-1 members holding the team flag in a hall.' },
+  { id: 'ara', frame: 'tall', w: 563, h: 704, caption: 'National competition committee (ARA 6.0 OlimpIT staff)',
+    alt: 'Promotional image of three OlimpIT staff members, including Yuan Banny Albyan, on a stage backdrop.' },
 ];

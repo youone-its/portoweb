@@ -20,7 +20,7 @@ export function readTokens(el = document.documentElement) {
     for (const key of [...COLOR_KEYS, 'fog-near', 'fog-far', 'fog-density', 'floor-roughness', 'belt-roughness', 'rail-metalness', 'rail-roughness',
       'robot-base-metalness', 'robot-base-roughness', 'robot-dark-metalness', 'robot-dark-roughness', 'robot-joint-metalness', 'robot-joint-roughness',
       'robot-accent-metalness', 'robot-accent-roughness', 'bloom', 'haze', 'beam',
-      'spark-intensity', 'spark-count', 'spark-life', 'flash', 'shake',
+      'spark-intensity', 'spark-count', 'spark-life', 'flash', 'shake', 'bloom-threshold',
       'env-intensity', 'key-intensity', 'lamp-intensity', 'hemi-intensity', 'rim-intensity', 'contact-shadow-opacity', 'beacon-emissive', 'exposure']) {
       const raw = cs.getPropertyValue(`--scene-${key}`).trim();
       t[key] = COLOR_KEYS.includes(key) ? new THREE.Color(raw) : Number(raw);

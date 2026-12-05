@@ -3,6 +3,7 @@
 // The card is hoverable and stays until dismissed (WCAG 1.4.13) and never covers its row (2.4.11).
 import { $, $$ } from './common.js';
 import { tapAction, placePreview } from './preview-state.js';
+import { autoplayAllowed, play } from './video.js';
 
 /**
  * rows: elements with data-slug containing one link. area(): free side region or null.
@@ -69,6 +70,8 @@ export function initPreview({ rows, area = () => null, render = null, onShow = (
     link.setAttribute('aria-describedby', card.id); // immediately: never waits for the animation
     place();
     animate(open ? 'swap' : 'in');
+    // WO-01 preview loop (§5.4): plays only when motion is allowed; otherwise its poster shows.
+    if (autoplayAllowed()) play(card.querySelector('[data-preview-video]'));
   }
 
   function hideLink() { link?.removeAttribute('aria-describedby'); }
@@ -79,6 +82,7 @@ export function initPreview({ rows, area = () => null, render = null, onShow = (
     rows.forEach((x) => x.classList.remove('is-previewed'));
     if (!card.hidden) {
       animate('out');
+      card.querySelector('video')?.pause();
       outTimer = setTimeout(() => { card.hidden = true; card.dataset.anim = ''; }, OUT_MS);
     }
     onHide(shown);

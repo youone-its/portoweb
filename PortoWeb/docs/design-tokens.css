@@ -180,6 +180,48 @@
   --scene-spark-life: 1;
   --scene-flash: 3;
   --scene-shake: 1;
+
+  /* ---------- v2 Shift Mode (DESIGN-v2 §6.1, approved 2026-12-03) ---------- */
+  --cut-s: 6px;             /* segments, ticks, key caps */
+  --cut-m: 10px;            /* kill feed, slot headers, splash buttons */
+  --cut-l: 16px;            /* unit card */
+  --bracket-len: 14px;
+  --bracket-w: 2px;
+  --hazard-w: 6px;          /* period 12px at 135deg; 2 uses only */
+  --hazard-a: var(--accent-fill);
+  --hazard-b: var(--ink);
+  --hud-bar-height: 44px;   /* shift bar, all breakpoints (replaces --route-strip-height) */
+  --stat-tick-w: 14px;
+  --stat-tick-h: 8px;
+  --stat-fill: var(--accent-fill);
+  --stat-empty: var(--line-strong);
+  --feed-max: 1;            /* read in JS */
+  --feed-hold: 3200ms;      /* read in JS */
+  --z-feed: 3;
+  --z-splash: 6;            /* above everything, incl. skip link, while active */
+  --dur-feed-in: 180ms;
+  --dur-feed-out: 240ms;
+  --dur-lockin: 520ms;
+  --dur-chips-hold: 2500ms; /* read in JS */
+  --dur-rift-crack: 196ms;
+  --dur-rift: 728ms;
+  --dur-splash: 3600ms;     /* read in JS */
+  --dur-splash-failsafe: 4000ms;
+  --splash-ready-max: 1500ms;
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --ease-tear: cubic-bezier(0.7, 0, 0.2, 1);
+  --rift-crack: #F05A14;
+  --rift-noise: #15181C;
+  --rift-noise-opacity: 0.35;
+  /* splash (light: overcast dawn) */
+  --splash-sky: #DCE1E5;
+  --splash-wall: #B9BFC5;
+  --splash-ground: #C4C9CE;
+  --splash-ground-roughness: 0.9;
+  --splash-window: #FFFFFF;
+  --splash-window-emissive: 1;
+  --splash-lamp-intensity: 0;
+  --scene-bloom-threshold: 0.95;
 }
 
 @media (min-width: 600px) {
@@ -229,40 +271,50 @@
     --scene-rail: #2A2E33;
     --scene-rail-metalness: 0.6;
     --scene-rail-roughness: 0.5;
-    --scene-robot-base: #8E949A;
-    --scene-robot-base-metalness: 0.85;
-    --scene-robot-base-roughness: 0.38;
-    --scene-robot-dark: #1C1F22;
+    --scene-robot-base: #CDD1D5;   /* v2 (BRIEF V2/W2): white/silver robots in the dark */
+    --scene-robot-base-metalness: 0.25;
+    --scene-robot-base-roughness: 0.42;
+    --scene-robot-dark: #3A3F45;
     --scene-robot-dark-metalness: 0.3;
-    --scene-robot-dark-roughness: 0.55;
-    --scene-robot-joint: #1C1F22;     /* = robot-dark: dark mode unchanged */
-    --scene-robot-joint-metalness: 0.3;
-    --scene-robot-joint-roughness: 0.55;
-    --scene-robot-accent: #C8743A;
-    --scene-robot-accent-metalness: 1;
-    --scene-robot-accent-roughness: 0.3;
-    --scene-env-intensity: 0.25;
+    --scene-robot-dark-roughness: 0.5;
+    --scene-robot-joint: #F05A14;
+    --scene-robot-joint-metalness: 0;
+    --scene-robot-joint-roughness: 0.5;
+    --scene-robot-accent: #F05A14;
+    --scene-robot-accent-metalness: 0;
+    --scene-robot-accent-roughness: 0.45;
+    --scene-env-intensity: 0.35;
     --scene-key: #FFFFFF;
     --scene-key-intensity: 0;        /* work-lamps replace the key light */
     --scene-lamp: #FFB27A;           /* ~2700K work-lamp */
-    --scene-lamp-intensity: 40;      /* active station only; angle 34deg, penumbra 0.6, decay 2 */
+    --scene-lamp-intensity: 30;      /* active station only; angle 34deg, penumbra 0.6, decay 2 */
     --scene-hemi-sky: #2A3038;
     --scene-hemi-ground: #0F1113;
     --scene-hemi-intensity: 0.15;
     --scene-rim: #9FB4C8;
-    --scene-rim-intensity: 0.6;
+    --scene-rim-intensity: 0.35;
     --scene-contact-shadow-opacity: 0.5;
     --scene-beacon: #C8743A;
     --scene-beacon-emissive: 0;
-    --scene-exposure: 1.1;
-    --scene-bloom: 0.8;
+    --scene-exposure: 1.0;
+    --scene-bloom: 0.55;
+    --scene-bloom-threshold: 0.9;
     --scene-haze: 0.55;
     --scene-beam: 0.14;
     /* v1.2: calmer welds in the dark (bloom amplifies them): fewer, dimmer, shorter sparks. */
     --scene-spark-intensity: 0.32;
     --scene-spark-count: 12;
     --scene-spark-life: 0.55;
-    --scene-flash: 0.5;
+    --scene-flash: 0.35;
+    --rift-crack: #C8743A;
+    --rift-noise: #E8E6E1;
+    --splash-sky: #0B0E12;
+    --splash-wall: #1E2226;
+    --splash-ground: #121416;
+    --splash-ground-roughness: 0.3;
+    --splash-window: #FFB27A;
+    --splash-window-emissive: 2;
+    --splash-lamp-intensity: 18;
     --scene-shake: 0.35;
   }
 }
@@ -296,40 +348,50 @@
   --scene-rail: #2A2E33;
   --scene-rail-metalness: 0.6;
   --scene-rail-roughness: 0.5;
-  --scene-robot-base: #8E949A;
-  --scene-robot-base-metalness: 0.85;
-  --scene-robot-base-roughness: 0.38;
-  --scene-robot-dark: #1C1F22;
+  --scene-robot-base: #CDD1D5;   /* v2 (BRIEF V2/W2): white/silver robots in the dark */
+  --scene-robot-base-metalness: 0.25;
+  --scene-robot-base-roughness: 0.42;
+  --scene-robot-dark: #3A3F45;
   --scene-robot-dark-metalness: 0.3;
-  --scene-robot-dark-roughness: 0.55;
-  --scene-robot-joint: #1C1F22;     /* = robot-dark: dark mode unchanged */
-  --scene-robot-joint-metalness: 0.3;
-  --scene-robot-joint-roughness: 0.55;
-  --scene-robot-accent: #C8743A;
-  --scene-robot-accent-metalness: 1;
-  --scene-robot-accent-roughness: 0.3;
-  --scene-env-intensity: 0.25;
+  --scene-robot-dark-roughness: 0.5;
+  --scene-robot-joint: #F05A14;
+  --scene-robot-joint-metalness: 0;
+  --scene-robot-joint-roughness: 0.5;
+  --scene-robot-accent: #F05A14;
+  --scene-robot-accent-metalness: 0;
+  --scene-robot-accent-roughness: 0.45;
+  --scene-env-intensity: 0.35;
   --scene-key: #FFFFFF;
   --scene-key-intensity: 0;
   --scene-lamp: #FFB27A;
-  --scene-lamp-intensity: 40;
+  --scene-lamp-intensity: 30;
   --scene-hemi-sky: #2A3038;
   --scene-hemi-ground: #0F1113;
   --scene-hemi-intensity: 0.15;
   --scene-rim: #9FB4C8;
-  --scene-rim-intensity: 0.6;
+  --scene-rim-intensity: 0.35;
   --scene-contact-shadow-opacity: 0.5;
   --scene-beacon: #C8743A;
   --scene-beacon-emissive: 0;
-  --scene-exposure: 1.1;
-  --scene-bloom: 0.8;
+  --scene-exposure: 1.0;
+  --scene-bloom: 0.55;
+  --scene-bloom-threshold: 0.9;
   --scene-haze: 0.55;
   --scene-beam: 0.14;
   /* v1.2: calmer welds in the dark (bloom amplifies them): fewer, dimmer, shorter sparks. */
   --scene-spark-intensity: 0.32;
   --scene-spark-count: 12;
   --scene-spark-life: 0.55;
-  --scene-flash: 0.5;
+  --scene-flash: 0.35;
+  --rift-crack: #C8743A;
+  --rift-noise: #E8E6E1;
+  --splash-sky: #0B0E12;
+  --splash-wall: #1E2226;
+  --splash-ground: #121416;
+  --splash-ground-roughness: 0.3;
+  --splash-window: #FFB27A;
+  --splash-window-emissive: 2;
+  --splash-lamp-intensity: 18;
   --scene-shake: 0.35;
 }
 
@@ -348,6 +410,12 @@
     --dur-base: 120ms;   /* fades only, no translate */
     --dur-slow: 0ms;
     --dur-scene: 0ms;
+    --dur-feed-in: 0ms;
+    --dur-feed-out: 0ms;
+    --dur-lockin: 0ms;
+    --dur-rift-crack: 0ms;
+    --dur-rift: 0ms;
+    --dur-splash: 0ms;      /* and the head script never sets data-splash */
   }
   html {
     scroll-behavior: auto;

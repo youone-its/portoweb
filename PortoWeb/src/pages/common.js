@@ -1,5 +1,6 @@
 // Shared by every page: theme, sound and pause toggles, the menu sheet, the Lite preference.
 import { initialSound, soundReducer, shouldPlay, storedValue } from '../sound-state.js';
+import { needsRiftFallback, riftLinkTarget, RIFT_FALLBACK_MS } from '../rift-fallback.js';
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -86,11 +87,22 @@ export function soundEvent(event) {
 const ACTIVATION = ['click', 'keydown', 'touchend'];
 function onActivation(e) {
   // A click on the Sound toggle or the Enter buttons is handled by them (no blip before "off").
-  if (e.target.closest?.('[data-toggle="sound"], [data-enter]')) return;
+  if (e.target.closest?.('[data-toggle="sound"], [data-enter], [data-splash-skip]')) return;
   for (const t of ACTIVATION) removeEventListener(t, onActivation, true);
   soundEvent('activation');
 }
 for (const t of ACTIVATION) addEventListener(t, onActivation, true);
+
+let riftBusy = false;
+if (html.dataset.rift === 'in') {
+  const doneIn = () => { if (html.dataset.rift === 'in') delete html.dataset.rift; };
+  html.addEventListener('animationend', (e) => { if (e.target === html && e.animationName === 'rift-crack-in') doneIn(); }, { once: true });
+  setTimeout(doneIn, RIFT_FALLBACK_MS + 120);
+}
+addEventListener('pageshow', () => {
+  riftBusy = false;
+  if (html.dataset.rift === 'out') delete html.dataset.rift;
+});
 
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-toggle]');
@@ -119,9 +131,20 @@ document.addEventListener('click', (e) => {
   // Leaving for another page on this site: fade the bed out (the next page fades it back in
   // at the same musical position; documents can't share one AudioContext, so no true crossfade).
   const a = e.target.closest('a[href]');
+  const target = riftLinkTarget(e, a, location);
   if (a && !e.defaultPrevented && a.origin === location.origin && !a.hasAttribute('download') && a.target !== '_blank'
       && !(a.pathname === location.pathname && a.hash) && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
     getAudio()?.bedOff(0.25);
+    emit('leave'); // pages stop heavy work so the rift transition's snapshot isn't starved
+  }
+  if (target && needsRiftFallback(window) && !mqReduced.matches && !html.hasAttribute('data-paused')) {
+    e.preventDefault();
+    if (riftBusy) return;
+    riftBusy = true;
+    if (menu?.open) menu.close();
+    session.set('rift', '1');
+    html.dataset.rift = 'out';
+    setTimeout(() => location.assign(target), RIFT_FALLBACK_MS);
   }
 });
 
@@ -142,6 +165,6 @@ if (menu && menuBtn) {
   });
   menu.addEventListener('close', () => { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); });
   menu.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close]') || e.target.closest('.nav__link')) menu.close();
+    if (e.target.closest('[data-close]') || e.target.closest('a[href]')) menu.close();
   });
 }

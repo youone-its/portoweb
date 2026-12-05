@@ -27,11 +27,14 @@ test('BRIEF §9: right email, tagline, no phone number, no GPA, no old email', (
   assert.ok(all.find(([f]) => f === 'index.html')[1].includes('Learn it till I earn it.'));
 });
 
-test('six project pages, one per slug, all on the shared placeholder', () => {
+test('six project pages; real media or an honest NO CAPTURE ON FILE figure, never placeholder art (v2 §5.4)', () => {
   const slugs = projects.map((p) => p.slug);
   assert.equal(new Set(slugs).size, 6);
   for (const s of slugs) assert.ok(all.some(([f]) => f === `projects/${s}/index.html`));
-  for (const p of projects) assert.equal(p.image.src, '/img/wo-placeholder.svg');
+  const noMedia = projects.filter((p) => !p.image && !p.figures).map((p) => p.slug);
+  assert.deepEqual(noMedia, ['balikpapan-ar-tour', 'its-robotic-platform', 'wonderful-photostudio'], 'BRIEF §12 W4');
+  for (const [file, doc] of all) assert.ok(!doc.includes('wo-placeholder.svg'), `${file}: placeholder art`);
+  for (const slug of noMedia) assert.ok(all.find(([f]) => f === `projects/${slug}/index.html`)[1].includes('No capture on file'));
 });
 
 test('every page: one h1, lang, skip link, external links rel=noopener, images sized', () => {

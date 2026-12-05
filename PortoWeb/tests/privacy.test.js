@@ -10,7 +10,9 @@ const dist = join(root, 'dist');
 const TEXT = /\.(html|js|css|json|svg|txt|webmanifest|xml)$/;
 const FORBIDDEN = [
   [/\+\s?62[\d\s-]{6,}/, 'phone (+62…)'],
-  [/(?<![\d.])0?8\d{2}[\s-]?\d{3,4}[\s-]?\d{3,5}(?![\d.])/, 'phone (08…/8… local form)'],
+  // Local form needs the leading 0: bare 8xxxxxxxx digit runs occur in minified vendor code (e.g. 0x33333333 = 858993459).
+  // Bare digits are still checked in the CV text by tools/public_cv.py --check (below).
+  [/(?<![\d.])08\d{2}[\s-]?\d{3,4}[\s-]?\d{3,5}(?![\d.])/, 'phone (08… local form)'],
   [/(?<![\d.])3\.53(?![\d])/, 'GPA 3.53'],
   [/\/4\.00\b/, 'GPA scale /4.00'],
   [/yuanalbyan13/i, 'old email'],
@@ -54,4 +56,29 @@ test('the shipped CV PDF passes the redaction check', () => {
     assert.equal(r.status, 0, 'neither the venv nor pdftotext is available to read the PDF');
     for (const [re, what] of FORBIDDEN) assert.equal(r.stdout.match(re), null, `CV: ${what}`);
   }
+});
+
+// ---------- v2 media (DESIGN-v2 §5, T-016) ----------
+test('media: clips within caps and silent; no image metadata; no source originals ship', () => {
+  const media = walk(join(dist, 'media'));
+  const name = (f) => f.split('/').pop();
+  assert.ok(media.length >= 20, `only ${media.length} media files`);
+  for (const f of media.filter((x) => x.endsWith('.mp4'))) {
+    const buf = readFileSync(f);
+    const cap = name(f).includes('preview') ? 400_000 : 1_500_000;
+    assert.ok(buf.length <= cap, `${name(f)}: ${buf.length} B > ${cap}`);
+    assert.ok(!buf.includes(Buffer.from('soun')), `${name(f)}: has an audio track`);
+  }
+  for (const f of media.filter((x) => x.endsWith('-poster.avif'))) assert.ok(statSync(f).size <= 60_000, `${name(f)} > 60 KB`);
+  const images = [...media, ...walk(join(dist, 'img'))].filter((f) => /\.(avif|webp|jpe?g|png)$/.test(f));
+  for (const f of images) {
+    const buf = readFileSync(f);
+    assert.ok(!buf.includes(Buffer.from('Exif\0\0')), `${name(f)}: EXIF`);
+    assert.ok(!buf.includes(Buffer.from('http://ns.adobe.com/xap/')), `${name(f)}: XMP`);
+  }
+  // pinix.mp4 / interaksiku.mp4 keep their source names after re-encoding; the size cap and the no-audio check
+  // above prove they are not the originals (17 MB / 3.3 MB, with audio).
+  const originals = /^(RL|brics|balikpapan|fia1|sign)\.mp4$|^(ara|gm|hiling|firstday|mentorarm|fia2|storavest|profile|me)\.jpe?g$|^(fia3|bisnis|rahmat|brics)\.png$/;
+  const shipped = walk(dist).map(name);
+  assert.deepEqual(shipped.filter((n) => originals.test(n)), [], 'source originals in dist/');
 });

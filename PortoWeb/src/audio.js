@@ -263,6 +263,28 @@ export function makeSfx(c, bus) {
       }
     },
     footfall() { burst({ freq: 2400 + Math.random() * 400, q: 6, dur: 0.03, gain: dB(LEVELS.footfall) }); },
+    /** Lock-in (DESIGN-v2 §1.4): a clamp (sine 140 -> 70 Hz, 90 ms) then a two-blip confirm (523 / 784 Hz). */
+    lockin() {
+      const t = c.currentTime;
+      const o = c.createOscillator();
+      o.frequency.setValueAtTime(140, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.09);
+      const g = c.createGain();
+      g.gain.setValueAtTime(dB(LEVELS.thunk - 2), t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      o.connect(g).connect(bus);
+      o.start(t); o.stop(t + 0.1);
+      [[523.25, 0.12], [783.99, 0.2]].forEach(([f, at]) => {
+        const b = c.createOscillator(); b.type = 'square'; b.frequency.value = f;
+        const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+        const bg = c.createGain();
+        bg.gain.setValueAtTime(0, t + at);
+        bg.gain.linearRampToValueAtTime(dB(LEVELS.click - 4), t + at + 0.005);
+        bg.gain.exponentialRampToValueAtTime(0.0001, t + at + 0.05);
+        b.connect(lp).connect(bg).connect(bus);
+        b.start(t + at); b.stop(t + at + 0.06);
+      });
+    },
     /** Welding spark crackle (part seats). */
     spark() { burst({ freq: 5200 + Math.random() * 1500, q: 1.2, dur: 0.12, gain: dB(LEVELS.spark) }); },
     /** Dispatch gate: rising servo whine, 600 ms. */
@@ -295,3 +317,4 @@ export function thunk() { if (ready()) sfx.thunk(); }
 export function footfall() { if (ready()) sfx.footfall(); }
 export function spark() { if (ready()) sfx.spark(); }
 export function gate() { if (ready()) sfx.gate(); }
+export function lockin() { if (ready() && allow()) sfx.lockin(); }

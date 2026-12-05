@@ -1,4 +1,5 @@
-// Eye candy on the line (BRIEF §10 A4.1-3): welding sparks + flash + camera shake, lamp glow + beam +
+// Eye candy on the line (BRIEF §10 A4.1-3, quieted by DESIGN-v2 §0.3): welding sparks + flash per part;
+// camera shake + one laser scan only at lock-in; lamp glow + beam +
 // dust haze, laser scan line, holographic dimension bracket (+ DOM callout chips, solid backgrounds).
 // Motion effects only run when `animate` (not reduced motion, not Pause line).
 import * as THREE from 'three';
@@ -91,6 +92,7 @@ export function createEffects({ scene, tier }) {
   bracket.frustumCulled = false;
   scene.add(bracket);
   let scanT = 0;
+  let scanBody = null;
   const box = new THREE.Box3();
 
   let look = { laser: new THREE.Color(), holo: new THREE.Color(), haze: 0, beam: 0, dark: false, spark: { k: 1, count: 28, life: 1, flash: 3, shake: 1 } };
@@ -120,7 +122,7 @@ export function createEffects({ scene, tier }) {
       dust.material.color.copy(look.lamp).lerp(new THREE.Color(1, 1, 1), 0.4);
     },
 
-    /** A part seated at `at` (world): sparks + flash + a small camera shake. */
+    /** A part seated at `at` (world): sparks + flash. (v2: the camera shake moved to lock-in only.) */
     weld(at) {
       const sp = look.spark;
       const count = Math.round(sp.count * fx.sparkScale);
@@ -139,9 +141,20 @@ export function createEffects({ scene, tier }) {
       flashPeak = sp.flash;
       flashDur = 0.08 + 0.07 * Math.min(1, sp.flash / 3); // dimmer flashes are also shorter
       flashT = 0;
+
+    },
+
+    /**
+     * Lock-in (DESIGN-v2 §1.4 step 2-3): one small camera shake and ONE laser scan over `body`.
+     * The scan and the shake no longer fire on anything else.
+     */
+    lockIn(body) {
+      const sp = look.spark;
       shakeAmp = 0.012 * sp.shake;
       shakeDur = 0.25 * (0.5 + 0.5 * sp.shake);
       shakeT = sp.shake > 0 ? 0 : 1;
+      scanBody = body;
+      scanT = -0.2; // starts 200 ms into the lock-in
     },
 
     /** Camera shake offset for this frame (zero when idle). */
@@ -201,23 +214,26 @@ export function createEffects({ scene, tier }) {
         dGeo.attributes.position.needsUpdate = true;
       }
 
-      // Laser scan sweeping up the finished robot every 4 s, plus a dimension bracket beside it.
+      // One laser scan per lock-in (armed by lockIn()), plus a dimension bracket beside the unit on show.
       scan.visible = false;
       bracket.visible = false;
-      if (!showcase) return null;
-      box.setFromObject(showcase);
-      const size = box.getSize(new THREE.Vector3());
-      if (animate) {
-        scanT = (scanT + dt) % 4;
+      if (scanBody) {
+        scanT += animate ? dt : 1e9;
         const k = scanT / 1.6;
-        if (k < 1) {
+        if (k >= 1 || !animate) scanBody = null;
+        else if (k > 0) {
+          box.setFromObject(scanBody);
+          const sz = box.getSize(new THREE.Vector3());
           scan.visible = true;
-          scan.position.set((box.min.x + box.max.x) / 2, box.min.y + size.y * k, (box.min.z + box.max.z) / 2);
-          scan.scale.set(size.x * 1.15, 1, size.z * 1.15);
+          scan.position.set((box.min.x + box.max.x) / 2, box.min.y + sz.y * k, (box.min.z + box.max.z) / 2);
+          scan.scale.set(sz.x * 1.15, 1, sz.z * 1.15);
           scan.material.opacity = Math.sin(Math.PI * k);
           sheet.material.opacity = 0.1 * Math.sin(Math.PI * k);
         }
       }
+      if (!showcase) return null;
+      box.setFromObject(showcase);
+      const size = box.getSize(new THREE.Vector3());
       const x = box.max.x + 0.06;
       const z = box.max.z;
       const tick = 0.03;
@@ -236,7 +252,7 @@ export function createEffects({ scene, tier }) {
       };
     },
 
-    busy: () => alive > 0 || flashT < 1 || shakeT < 1,
+    busy: () => alive > 0 || flashT < 1 || shakeT < 1 || !!scanBody,
     setDust(on) { fx.dust = on; },
   };
 }
